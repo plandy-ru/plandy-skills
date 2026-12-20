@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-Plandy (`https://app.plandy.ru`) is the on-demand project planning and collaborative Docs layer for human and AI-agent delivery. Match the workspace's language when writing work items, comments, and Docs.
+Plandy (`https://app.plandy.ru`) is the project planning and collaborative Docs layer for human and AI-agent delivery. Match the workspace's language when writing work items, comments, and Docs.
 
 ## Connection and Credential Isolation
 
