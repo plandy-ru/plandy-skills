@@ -1,6 +1,8 @@
 ---
 name: plandy
 description: Use when planning, reading, creating, updating, or triaging projects, work items, cycles, modules, or Docs pages in a Plandy workspace, or when connecting an AI agent to Plandy via MCP or REST API.
+metadata:
+  version: "1.0.0"
 ---
 
 # Plandy
