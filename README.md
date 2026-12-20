@@ -32,12 +32,6 @@ Official **optional** agent skills for [Plandy](https://plandy.ru) — the task 
 npx skills add plandy-ru/plandy-skills -g
 ```
 
-Direct download (`curl`) without requiring GitHub or Node.js (Codex, Antigravity, Gemini CLI, Cursor via `~/.agents/skills/`, and Claude Code via `~/.claude/skills/`):
-
-```bash
-mkdir -p ~/.agents/skills/plandy ~/.claude/skills/plandy && curl -fsSL https://plandy.ru/skills/plandy/SKILL.md | tee ~/.agents/skills/plandy/SKILL.md > ~/.claude/skills/plandy/SKILL.md
-```
-
 ### Project / team repository install
 
 Commit `skills-lock.json` (no secrets inside) so teammates restore the skill with `npx skills install`:
@@ -59,8 +53,6 @@ npx skills update plandy -g
 # Project / team repository install
 npx skills update plandy
 ```
-
-For `curl` installs, re-running the global `curl` command above overwrites `SKILL.md` in place.
 
 Documentation: [Agent skill workflow & updates](https://docs.plandy.ru/en/agents-and-mcp/agent-skill/) · [MCP setup](https://docs.plandy.ru/en/agents-and-mcp/setup-and-clients/)
 
