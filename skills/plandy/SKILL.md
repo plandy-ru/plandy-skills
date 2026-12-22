@@ -1,8 +1,8 @@
 ---
 name: plandy
-description: Use when planning, reading, creating, updating, or triaging projects, work items, cycles, modules, or Docs pages in a Plandy workspace, or when connecting an AI agent to Plandy via MCP or REST API.
+description: Use when planning, reading, creating, updating, or triaging projects, work items, cycles, milestones, or docs in a Plandy workspace, or when connecting an AI agent to Plandy via MCP or REST API.
 metadata:
-  version: "1.2.0"
+  version: "2.0.0"
 ---
 
 # Plandy
@@ -20,14 +20,15 @@ If disconnected, direct the user to `https://app.plandy.ru/<workspaceSlug>/setti
 
 ## Execution Recipe
 
-1. **Fetch context in one call.** Call `GET /workspaces/{slug}/projects/{project_id}/summary/` for `counts`, `web_url`, `states`, `labels`, active `cycles`, and `modules` (all with `updated_at`). Read relevant Docs pages too.
+1. **Fetch context in one call.** Call `GET /workspaces/{slug}/projects/{project_id}/summary/` for `counts`, `web_url`, `states`, `labels`, active `cycles`, and `milestones` (all with `updated_at`). Read relevant docs too.
 2. **Use returned IDs and URLs.** Never guess state names or UUIDs. Read `identifier` (`PROJ-12`) and `web_url` from responses.
-3. **Store specs in Docs.** Rapid `save`/`append` edits fold within the folding window; `PUT /workspaces/{slug}/pages/{page_id}/content/` creates a separate snapshot.
-4. **Use optimistic locking and Markdown.** Send `description_markdown` (plus optional `cycle_id`, `module_ids`) and `comment_markdown`. Pass `expected_updated_at` on `PATCH`/`DELETE`/page actions and 64-char `version` on Docs `PUT /content/`, `insert/`, and `restore/` (optional on `append/`). Missing preconditions return `428`; stale ones return `409` with `current` / `current_version` — reconcile concurrent edits before retrying.
+3. **Store specs in Docs.** Rapid `save`/`append` edits fold within the folding window; `PUT /workspaces/{slug}/docs/{doc_id}/content/` creates a separate snapshot.
+4. **Use optimistic locking and Markdown.** Send `description_markdown` (plus optional `cycle_id`, `milestone_ids`) and `comment_markdown`. Pass `expected_updated_at` on `PATCH`/`DELETE`/doc actions and 64-char `version` on Docs `PUT /content/`, `insert/`, and `restore/` (optional on `append/`). Missing preconditions return `428`; stale ones return `409` with `current` / `current_version` — reconcile concurrent edits before retrying.
 5. **Close with proof.** Move to `started` when starting. Before `completed`, post a `comment_markdown` note with changes, check/test output, and commit or PR link.
 
-## `401`, `403`, and `409` Errors
+## `400`, `401`, `403`, `409`, and `410` Errors
 
 - **`403 Forbidden`:** Zero implicit access (even public projects require an explicit grant). Stop immediately — do not probe `/api/v1/` or switch to a PAT. Ask a Workspace Admin for a grant in `Settings -> Agents`.
 - **`401 Unauthorized`:** Token missing, expired, or revoked. Request a new `plandy_agt_*` token.
 - **`409 Conflict`:** Read `current` / `current_version`, merge changes, and retry instead of blindly overwriting.
+- **Old names:** `410 ENDPOINT_RENAMED` and `400 FIELD_RENAMED` name the replacement; use it and retry once.
