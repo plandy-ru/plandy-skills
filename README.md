@@ -2,7 +2,7 @@
 
 Official **optional** agent skills for [Plandy](https://plandy.ru) — the task tracker and collaborative Docs planning layer for AI coding agents.
 
-> **Optional helper:** `Plandy MCP` works out of the box once you add the HTTP MCP server configuration (`https://app.plandy.ru/mcp` + `Authorization: Bearer plandy_agt_<token>`). Installing this skill (`v2.0.1`) is not required — it gives your agent a ready-made planning checklist so you repeat fewer workflow instructions in prompts.
+> **Optional helper:** `Plandy MCP` works out of the box once you add the HTTP MCP server configuration (`https://app.plandy.ru/mcp` + `Authorization: Bearer plandy_agt_<token>`). Installing this skill (`v2.0.2`) is not required — it gives your agent a ready-made planning checklist so you repeat fewer workflow instructions in prompts.
 
 ## Connect the MCP Server
 
@@ -52,7 +52,7 @@ Keep `plandy_agt_*` tokens out of Git — store tokens only in your local gitign
 
 ## Update
 
-New `Plandy MCP` operations appear on the server: nothing to update on your side. When Plandy workflow guidance changes (check `metadata.version` in `SKILL.md`, currently `2.0.1`), update in one command:
+New `Plandy MCP` operations appear on the server: nothing to update on your side. When Plandy workflow guidance changes (check `metadata.version` in `SKILL.md`, currently `2.0.2`), update in one command:
 
 ```bash
 # Global install (default)
