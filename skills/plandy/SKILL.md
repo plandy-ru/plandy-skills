@@ -2,7 +2,7 @@
 name: plandy
 description: Use when planning, reading, creating, updating, or triaging projects, work items, cycles, milestones, or docs in a Plandy workspace, or when connecting an AI agent to Plandy via MCP or REST API.
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Plandy
@@ -11,7 +11,7 @@ Plandy (`https://app.plandy.ru`) is the planning and Docs layer for human and AI
 
 ## Connection & Secret Hygiene
 
-Use a workspace-scoped, gitignored MCP config (`.agents/mcp_config.json`, `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, or `.codex/config.toml`) pointing to `https://app.plandy.ru/mcp` with `Authorization: Bearer plandy_agt_<token>` — never store project-scoped tokens globally or commit them to Git. Never mix credentials:
+Use a workspace-scoped, gitignored MCP config (`.mcp.json` for Claude Code and VS Code, `.cursor/mcp.json`, `.agents/mcp_config.json`, `.devin/mcp_config.local.json`, or `.codex/config.toml`) pointing to `https://app.plandy.ru/mcp` with `Authorization: Bearer plandy_agt_<token>` — never store project-scoped tokens globally or commit them to Git. Never mix credentials:
 
 - Agent tokens (`plandy_agt_*`): `POST https://app.plandy.ru/mcp` only (`0 s` revocation cache).
 - Human PATs (`X-Api-Key: plandy_api_*`): `https://app.plandy.ru/api/v1/` only.
@@ -20,7 +20,7 @@ If disconnected, direct the user to `https://app.plandy.ru/<workspaceSlug>/setti
 
 ## Execution Recipe
 
-1. **Fetch context in one call.** Call `GET /workspaces/{slug}/projects/{project_id}/summary/` for `counts`, `web_url`, `states`, `labels`, active `cycles`, and `milestones` (all with `updated_at`). Read relevant docs too.
+1. **Fetch context in one call.** Call `GET /workspaces/{slug}/projects/{project_id}/summary/` for `counts`, `web_url`, `states`, `labels`, `cycles` that are not archived (find the current one by `start_date` and `end_date`), and `milestones` (all with `updated_at`). Read relevant docs too.
 2. **Use returned IDs and URLs.** Never guess state names or UUIDs. Read `identifier` (`PROJ-12`) and `web_url` from responses.
 3. **Store specs in Docs.** Rapid `save`/`append` edits fold within the folding window; `PUT /workspaces/{slug}/docs/{doc_id}/content/` creates a separate snapshot.
 4. **Use optimistic locking and Markdown.** Send `description_markdown` (plus optional `cycle_id`, `milestone_ids`) and `comment_markdown`. Pass `expected_updated_at` on `PATCH`/`DELETE`/doc actions and 64-char `version` on Docs `PUT /content/`, `insert/`, and `restore/` (optional on `append/`). Missing preconditions return `428`; stale ones return `409` with `current` / `current_version` — reconcile concurrent edits before retrying.

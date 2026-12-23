@@ -2,13 +2,13 @@
 
 Official **optional** agent skills for [Plandy](https://plandy.ru) — the task tracker and collaborative Docs planning layer for AI coding agents.
 
-> **Optional helper:** `Plandy MCP` works out of the box once you add the HTTP MCP server configuration (`https://app.plandy.ru/mcp` + `Authorization: Bearer plandy_agt_<token>`). Installing this skill (`v2.0.0`) is not required — it gives your agent a ready-made planning checklist so you repeat fewer workflow instructions in prompts.
+> **Optional helper:** `Plandy MCP` works out of the box once you add the HTTP MCP server configuration (`https://app.plandy.ru/mcp` + `Authorization: Bearer plandy_agt_<token>`). Installing this skill (`v2.0.1`) is not required — it gives your agent a ready-made planning checklist so you repeat fewer workflow instructions in prompts.
 
 ## Connect the MCP Server
 
 1. Create a workspace on [app.plandy.ru/sign-up/](https://app.plandy.ru/sign-up/) (free start, no credit card required).
 2. Open `https://app.plandy.ru/<workspaceSlug>/settings/agents`, create a `WorkspaceAgent`, grant `view` or `edit` per target project and Docs collection, and mint a `plandy_agt_*` token.
-3. Add the HTTP MCP configuration to a **workspace-scoped** client file (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `.agents/mcp_config.json`, or `.codex/config.toml`) and add that file to `.gitignore` because `plandy_agt_*` is bound to a single workspace:
+3. Add the HTTP MCP configuration to a **workspace-scoped** client file and add that file to `.gitignore` because `plandy_agt_*` is bound to a single workspace. The JSON below goes into `.mcp.json` (Claude Code, VS Code), `.cursor/mcp.json` (Cursor), `.agents/mcp_config.json` (Antigravity) or `.devin/mcp_config.local.json` (Devin Desktop). Codex uses TOML: see [client setup in Plandy Help](https://docs.plandy.ru/en/agents-and-mcp/setup-and-clients/).
 
 ```json
 {
@@ -46,13 +46,13 @@ Keep `plandy_agt_*` tokens out of Git — store tokens only in your local gitign
 .agents/mcp_config.json
 .mcp.json
 .cursor/mcp.json
-.vscode/mcp.json
+.devin/mcp_config.local.json
 .codex/config.toml
 ```
 
 ## Update
 
-Live `Plandy MCP` operations update automatically on every `/mcp` handshake without updating this skill. When Plandy workflow guidance changes (check `metadata.version` in `SKILL.md`, currently `2.0.0`), update in one command:
+Live `Plandy MCP` operations update automatically on every `/mcp` handshake without updating this skill. When Plandy workflow guidance changes (check `metadata.version` in `SKILL.md`, currently `2.0.1`), update in one command:
 
 ```bash
 # Global install (default)
