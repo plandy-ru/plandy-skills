@@ -7,7 +7,7 @@ Official **optional** agent skills for [Plandy](https://plandy.ru) — the task 
 ## Connect the MCP Server
 
 1. Create a workspace on [app.plandy.ru/sign-up/](https://app.plandy.ru/sign-up/) (free start, no credit card required).
-2. Open `https://app.plandy.ru/<workspaceSlug>/settings/agents`, create a `WorkspaceAgent`, grant `view` or `edit` per target project and Docs collection, and mint a `plandy_agt_*` token.
+2. Open `https://app.plandy.ru/<workspaceSlug>/settings/agents`, create an agent, grant `view` or `edit` per target project and Docs collection, and mint a `plandy_agt_*` token.
 3. Add the HTTP MCP configuration to a **workspace-scoped** client file and add that file to `.gitignore` because `plandy_agt_*` is bound to a single workspace. The JSON below goes into `.mcp.json` (Claude Code, VS Code), `.cursor/mcp.json` (Grok Build, formerly Cursor), `.agents/mcp_config.json` (Antigravity) or `.devin/mcp_config.local.json` (Devin Desktop, formerly Windsurf). Codex uses TOML: see [client setup in Plandy Help](https://docs.plandy.ru/en/agents-and-mcp/setup-and-clients/).
 
 ```json

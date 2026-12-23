@@ -11,25 +11,25 @@ Plandy (`https://app.plandy.ru`) is the planning and Docs layer for human and AI
 
 ## Connection & Secret Hygiene
 
-Use a workspace-scoped, gitignored MCP config (`.mcp.json` for Claude Code and VS Code, `.cursor/mcp.json`, `.agents/mcp_config.json`, `.devin/mcp_config.local.json`, or `.codex/config.toml`) pointing to `https://app.plandy.ru/mcp` with `Authorization: Bearer plandy_agt_<token>` — never store project-scoped tokens globally or commit them to Git. Never mix credentials:
+Use a workspace-scoped, gitignored MCP config (`.mcp.json` for Claude Code and VS Code, `.cursor/mcp.json`, `.agents/mcp_config.json`, `.devin/mcp_config.local.json`, or `.codex/config.toml`) pointing to `https://app.plandy.ru/mcp` with `Authorization: Bearer plandy_agt_<token>` — never store agent tokens globally or commit them to Git. Never mix credentials:
 
 - Agent tokens (`plandy_agt_*`): `POST https://app.plandy.ru/mcp` only (`0 s` revocation cache).
 - Human PATs (`X-Api-Key: plandy_api_*`): `https://app.plandy.ru/api/v1/` only.
 
-If disconnected, direct the user to `https://app.plandy.ru/<workspaceSlug>/settings/agents` to create a `WorkspaceAgent`, grant `view` or `edit` per project and Docs collection, and mint a `plandy_agt_*` token.
+If disconnected, direct the user to `https://app.plandy.ru/<workspaceSlug>/settings/agents` to create an agent, grant `view` or `edit` per project and Docs collection, and mint a `plandy_agt_*` token.
 
 ## Execution Recipe
 
 1. **Fetch context in one call.** Call `GET /workspaces/{slug}/projects/{project_id}/summary/` for `counts`, `web_url`, `states`, `labels`, `cycles` that are not archived (find the current one by `start_date` and `end_date`), and `milestones` (all with `updated_at`). Read relevant docs too.
 2. **Use returned IDs and URLs.** Never guess state names or UUIDs. Read `identifier` (`PROJ-12`) and `web_url` from responses.
-3. **Store specs in Docs.** Rapid `save`/`append` edits fold within the folding window; `PUT /workspaces/{slug}/docs/{doc_id}/content/` creates a separate snapshot.
+3. **Store specs in Docs.** Rapid `append/` and `insert/` edits fold into one version; `PUT /workspaces/{slug}/docs/{doc_id}/content/` creates a separate one.
 4. **Use optimistic locking and Markdown.** Send `description_markdown` (plus optional `cycle_id`, `milestone_ids`) and `comment_markdown`. Pass `expected_updated_at` on `PATCH`, `DELETE`, doc moves and locks, and archiving, and 64-char `version` on Docs `PUT /content/`, `insert/`, and `restore/` (optional on `append/`). A missing value returns `428` (`400` on `PUT /content/`); a stale one returns `409` with `current` / `current_version` — reconcile concurrent edits before retrying.
 5. **Close with proof.** Move to `started` when starting. Before `completed`, post a `comment_markdown` note with changes, check/test output, and commit or PR link.
 
 ## `400`, `401`, `403`, `404`, `409`, and `410` Errors
 
 - **`403 Forbidden`, or `404` on a project:** Zero implicit access (even public projects require an explicit grant). Stop immediately — do not probe `/api/v1/` or switch to a PAT. Ask a Workspace Admin for a grant in `Settings -> Agents`.
-- **`403` despite an `edit` grant:** Agents never create, change, or delete states and labels, and delete only what they created. Ask a project admin to do it.
+- **`403` despite `edit`, or `400 DOC_OWNER_OR_ADMIN_REQUIRED`:** Only admins define states and labels, delete others' records (except links), edit others' comments and intake items, and move or archive others' docs. Ask a project admin (workspace collections: a workspace admin).
 - **`401 Unauthorized`:** Token missing, expired, or revoked. Request a new `plandy_agt_*` token.
 - **`409 Conflict`:** Read `current` / `current_version`, merge changes, and retry instead of blindly overwriting.
 - **Old names:** `410 ENDPOINT_RENAMED` and `400 FIELD_RENAMED` name the replacement; use it and retry once.
