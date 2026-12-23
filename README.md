@@ -8,7 +8,7 @@ Official **optional** agent skills for [Plandy](https://plandy.ru) — the task 
 
 1. Create a workspace on [app.plandy.ru/sign-up/](https://app.plandy.ru/sign-up/) (free start, no credit card required).
 2. Open `https://app.plandy.ru/<workspaceSlug>/settings/agents`, create a `WorkspaceAgent`, grant `view` or `edit` per target project and Docs collection, and mint a `plandy_agt_*` token.
-3. Add the HTTP MCP configuration to a **workspace-scoped** client file and add that file to `.gitignore` because `plandy_agt_*` is bound to a single workspace. The JSON below goes into `.mcp.json` (Claude Code, VS Code), `.cursor/mcp.json` (Cursor), `.agents/mcp_config.json` (Antigravity) or `.devin/mcp_config.local.json` (Devin Desktop). Codex uses TOML: see [client setup in Plandy Help](https://docs.plandy.ru/en/agents-and-mcp/setup-and-clients/).
+3. Add the HTTP MCP configuration to a **workspace-scoped** client file and add that file to `.gitignore` because `plandy_agt_*` is bound to a single workspace. The JSON below goes into `.mcp.json` (Claude Code, VS Code), `.cursor/mcp.json` (Grok Build, formerly Cursor), `.agents/mcp_config.json` (Antigravity) or `.devin/mcp_config.local.json` (Devin Desktop, formerly Windsurf). Codex uses TOML: see [client setup in Plandy Help](https://docs.plandy.ru/en/agents-and-mcp/setup-and-clients/).
 
 ```json
 {
@@ -52,7 +52,7 @@ Keep `plandy_agt_*` tokens out of Git — store tokens only in your local gitign
 
 ## Update
 
-Live `Plandy MCP` operations update automatically on every `/mcp` handshake without updating this skill. When Plandy workflow guidance changes (check `metadata.version` in `SKILL.md`, currently `2.0.1`), update in one command:
+New `Plandy MCP` operations appear on the server: nothing to update on your side. When Plandy workflow guidance changes (check `metadata.version` in `SKILL.md`, currently `2.0.1`), update in one command:
 
 ```bash
 # Global install (default)
