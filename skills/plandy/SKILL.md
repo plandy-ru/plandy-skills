@@ -7,35 +7,36 @@ metadata:
 
 # Plandy
 
-Plandy (`https://app.plandy.ru`) plans and documents delivery by people and AI agents. Write in the workspace language.
+Plandy (`https://app.plandy.ru`) tracks delivery by people and agents. Write in the workspace language.
 
 ## Connection & Secrets
 
-Keep the MCP config workspace-scoped and gitignored (`.mcp.json`, `.cursor/mcp.json`, `.agents/mcp_config.json`, `.devin/mcp_config.local.json`, or `.codex/config.toml`), pointing to `https://app.plandy.ru/mcp` with `Authorization: Bearer plandy_agt_<token>`; never global or committed. Do not mix:
+Keep MCP config workspace-scoped, gitignored (`.mcp.json`, `.cursor/mcp.json`, `.agents/mcp_config.json`, `.devin/mcp_config.local.json`, or `.codex/config.toml`), pointing to `https://app.plandy.ru/mcp` with `Authorization: Bearer plandy_agt_<token>`; never global or committed. Do not mix:
 
 - Agent tokens (`plandy_agt_*`): `POST https://app.plandy.ru/mcp` only.
 - Human PATs (`X-Api-Key: plandy_api_*`): `https://app.plandy.ru/api/v1/` only.
 
-If disconnected, send the user to `https://app.plandy.ru/<workspaceSlug>/settings/agents` for an agent, grants, and a token.
+Disconnected? Send the user to `https://app.plandy.ru/<workspaceSlug>/settings/agents` for an agent, grants, token.
 
 ## Execution Recipe
 
-1. **Fetch context in one call:** `GET /workspaces/{slug}/projects/{project_id}/summary/` gives `counts`, `web_url`, `states`, `labels`, `milestones`, and unarchived `cycles` (current one: by dates), with `updated_at`. Read its docs.
-2. **Use returned IDs and URLs.** Never guess state names or UUIDs. Read `identifier` (`PROJ-12`) and `web_url`.
+1. **Fetch context:** `GET /workspaces/{slug}/projects/{project_id}/summary/` gives `counts`, `web_url`, `states`, `labels`, `milestones`, unarchived `cycles` (current one: by dates), and `releases`. Read its docs.
+2. **Use returned IDs, `identifier` (`PROJ-12`) and `web_url`.** Never guess state names or UUIDs.
 3. **Store specs in Docs.** Rapid `append/` and `insert/` edits fold into one version; `PUT .../docs/{doc_id}/content/` writes a separate one.
 4. **Lock and write Markdown.** Send `description_markdown` (optional `cycle_id`, `milestone_ids`) and `comment_markdown`. Pass `expected_updated_at` on `PATCH`, `DELETE`, doc moves and locks, and archiving; 64-char `version` on Docs `PUT /content/`, `insert/`, `restore/` (optional on `append/`). Missing: `428` (`400` on `PUT /content/`). Stale: `409` with `current` / `current_version`; merge before retrying, never overwrite blindly.
-5. **Look for children before `DELETE`.** A doc takes all nested docs, other people's public ones too; a work item takes the sub-work items you created. Nothing restores them. Find them by `parent` in `collections/{collection_id}/docs/?archived=true` or `work-items/`, name them, delete only after a yes.
-6. **Close with proof.** Set `started` when you start. Before `completed`, comment changes, test output, and commit or PR link.
+5. **Look for children before `DELETE`.** A doc takes all nested docs, other people's public ones too; a work item takes the sub-work items you created. Irreversible. Find them by `parent` in `collections/{collection_id}/docs/?archived=true` or `work-items/`, name them, delete only after a yes.
+6. **Close with proof.** Set `started` first. Before `completed`, comment changes, test output, commit or PR link.
 
 ## Commits & Releases
 
-- **Put the work item number (`PROJ-12`) in every commit message**: releases find commits by it. Except a merge of the main branch into a work branch: keep Git's `Merge branch 'main' into …`, a number written otherwise goes to main's commits.
-- **Read a release in order** (project paths): `releases/?version=1.5.0`; its `work-items/` with hashes; `?expand=description`, a few at a time; code at GitHub or GitLab from `start_hash` to `current_hash`, with your own access. After a fix: `commits/?repository_id=…&from=<checked hash>`.
-- **Lists come in parts.** Compare `repositories[].current_hash` and the total between parts; if either differs, read again.
+- **Put the work item number (`PROJ-12`) in every commit message**: releases find commits by it. Except merging main into a work branch: keep Git's `Merge branch 'main' into …`; a number written otherwise lands on main's commits.
+- **Read a release** (under `projects/{project_id}/`): `releases/?version=1.5.0`; `releases/{release_id}/?wait=true`; then `…/work-items/` for hashes, `…/work-items/?expand=description&per_page=5` (fewer if commits are many), `…/commits/?without_work_item=true`, and code at GitHub or GitLab from `start_hash` to `current_hash`, with your access. Report the checked hash per repository. After a fix: `…/commits/?repository_id=…&from=<it>`.
+- **Lists come in parts.** Compare `total_results` and `repositories[].current_hash` between parts; if either differs, read again.
+- **Ship** (`ship/`) with checked hashes in `repositories` (`repository_id`, `hash`), else current ones ship. `view` lists only used `repositories/`.
 
 ## Errors
 
 - **`403`, or `404` on a project:** even public projects need an explicit grant. Stop; do not probe `/api/v1/` or switch to a PAT. Ask a Workspace Admin in `Settings -> Agents`.
 - **`403` despite `edit`, or `400 DOC_OWNER_OR_ADMIN_REQUIRED`:** only admins define states and labels, reopen releases, delete others' records (except links), edit others' comments and intake items, move or archive others' docs. Ask a project admin (workspace collections: workspace admin).
-- **`401`:** token missing, expired, or revoked. Request a new one.
+- **`401`:** token missing, expired, revoked. Request anew.
 - **`410 ENDPOINT_RENAMED`, `400 FIELD_RENAMED`:** use the named replacement, retry once.
