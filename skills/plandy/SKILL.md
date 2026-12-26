@@ -20,7 +20,7 @@ If disconnected, direct the user to `https://app.plandy.ru/<workspaceSlug>/setti
 
 ## Execution Recipe
 
-1. **Fetch context.** Call `GET /workspaces/{slug}/projects/{project_id}/summary/` for `counts`, `web_url`, `signal_view`, `signals`, `states`, `labels`, active `cycles`, and `milestones` (with `updated_at`). Read relevant docs.
+1. **Fetch context.** Call `GET /workspaces/{slug}/projects/{project_id}/summary/` for `counts`, `web_url`, `signal_view`, `signals`, `states`, `labels`, non-archived `cycles` (find current by `start_date`/`end_date`), and `milestones` (with `updated_at`). Read relevant docs.
 2. **Use returned IDs.** Never guess state names or UUIDs. Read `identifier` (`PROJ-12`) and `web_url`.
 3. **Store specs in Docs.** Rapid `append/`/`insert/` edits fold into one version; `PUT /workspaces/{slug}/docs/{doc_id}/content/` creates a new one.
 4. **Lock and use Markdown.** Send `description_markdown` (plus `cycle_id`/`milestone_ids`) and `comment_markdown`. Pass `expected_updated_at` on `PATCH`/`DELETE`/move/lock/archive, and 64-char `version` on Docs `PUT /content/`, `insert/`, `restore/` (optional on `append/`). Missing returns `428` (`400` on `PUT /content/`); stale returns `409` with `current`/`current_version` — merge before retrying.
