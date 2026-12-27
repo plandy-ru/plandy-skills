@@ -2,7 +2,7 @@
 name: plandy
 description: Use when planning, reading, creating, updating, or triaging projects, work items, signals, cycles, milestones, releases, docs, or archives in Plandy, filing objective mid+ defects found in code, or connecting via MCP or REST API.
 metadata:
-  version: "2.2.3"
+  version: "2.2.4"
 ---
 
 # Plandy
@@ -39,6 +39,6 @@ Both: `/mcp`-only, `0 s` revocation. PATs (`X-Api-Key: plandy_api_*`): `/api/v1/
 ## Errors
 
 - **`403`, or `404` on a project:** even public projects need grants. Stop; never probe `/api/v1/` or switch to a PAT. Ask a workspace admin (`Settings -> Agents`).
-- **`403` despite `edit`, or `400 DOC_OWNER_OR_ADMIN_REQUIRED`:** only project admins (workspace collections: workspace admin) manage states/labels, reopen releases, delete others' records (except links/relations), edit others' comments/signals, or move/archive others' docs. Permanent `purge` is REST/UI-only (workspace admin for workspace Archives; project/workspace admin for project Archives) and never exposed on MCP.
+- **`403` despite `edit`, or `400 DOC_OWNER_OR_ADMIN_REQUIRED`:** only project admins (workspace collections: workspace admin) manage states/labels, reopen releases, delete others' records (except links/relations), edit others' comments, or move/archive others' docs. Permanent `purge` is REST/UI-only (workspace admin for workspace Archives; project/workspace admin for project Archives) and never exposed on MCP.
 - **`401`:** token missing/expired/revoked. Request anew.
 - **`410 ENDPOINT_RENAMED`, `400 FIELD_RENAMED`:** use the named replacement, retry once.
