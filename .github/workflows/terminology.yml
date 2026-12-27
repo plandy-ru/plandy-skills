@@ -15,4 +15,4 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Retired product terms
-        run: "! grep -nEiw 'modules?|pages?|wiki|documentation|module_ids|page_id' README.md skills/plandy/SKILL.md"
+        run: "! grep -nEiw 'modules?|pages?|wiki|documentation|module_ids|page_id|trash|корзин[а-яё]*' README.md skills/plandy/SKILL.md"
