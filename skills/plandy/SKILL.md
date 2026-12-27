@@ -1,8 +1,8 @@
 ---
 name: plandy
-description: Use when planning, reading, creating, updating, or triaging projects, work items, signals, cycles, milestones, releases, or docs in Plandy, filing objective mid+ defects found in code, or connecting via MCP or REST API.
+description: Use when planning, reading, creating, updating, or triaging projects, work items, signals, cycles, milestones, releases, docs, or trash in Plandy, filing objective mid+ defects found in code, or connecting via MCP or REST API.
 metadata:
-  version: "2.2.1"
+  version: "2.2.2"
 ---
 
 # Plandy
@@ -20,12 +20,12 @@ Both: `/mcp`-only, `0 s` revocation. PATs (`X-Api-Key: plandy_api_*`): `/api/v1/
 
 ## Recipe
 
-1. **Fetch context:** `GET /workspaces/{slug}/projects/{project_id}/summary/`: `counts`, `web_url`, `signal_view`, `signals`, `states`, `labels`, unarchived `cycles` (current by dates), `milestones` (`updated_at`), `releases`. Read docs.
+1. **Fetch context (zero-token default reads):** Default lists, `projects/`, `summary/`, and `search/` omit deleted and archived items. Opt into archived items explicitly with `?archived=true` (`projects/?archived=true`, `work-items/?archived=true`, `collections/{collection_id}/docs/?archived=true`), `projects-lite/?include_archived=true`, `archived-cycles/`, or `archived-milestones/`. `summary/` gives `counts`, `web_url`, `signal_view`, `signals`, `states`, `labels`, unarchived `cycles` (current by dates), `milestones` (`updated_at`), and `releases`. Read docs.
 2. **Use returned IDs, `identifier` (`PROJ-12`), `web_url`.** Never guess names or UUIDs.
 3. **Store specs in Docs.** Rapid `append/`/`insert/` edits fold into one version; `PUT .../docs/{doc_id}/content/` writes a separate one.
-4. **Lock & Markdown:** `description_markdown` (`cycle_id`, `milestone_ids`), `comment_markdown`. Send `expected_updated_at` on `PATCH`/`DELETE`/archive/move/lock (not `DELETE .../relations/{related_id}/`, `cycle-issues/`, `milestone-issues/`); 64-char `version` on Docs `PUT /content/`, `insert/`, `restore/` (optional: `append/`). Missing: `428` (`400` on `PUT /content/`). Stale: `409` with `current`/`current_version`; merge first.
+4. **Lock & Markdown:** `description_markdown` (`cycle_id`, `milestone_ids`), `comment_markdown`. Send `expected_updated_at` on `PATCH`/`DELETE`/archive/move/lock and `trash/{entity_type}/{entity_id}/restore/` (not `DELETE .../relations/{related_id}/`, `cycle-issues/`, `milestone-issues/`); 64-char `version` on Docs `PUT /content/`, `insert/`, `restore/` (optional: `append/`). Missing: `428` (`400` on `PUT /content/`). Stale: `409` with `current`/`current_version`; merge first.
 5. **File `mid+` Signals proactively** for objective out-of-scope defects (`severity`: `mid|high|critical`; `category`: `bug|security|performance|resource|algorithm`; never `low`, taste nits, wishes). Don't fix them in this task. Deduplicate (`GET /workspaces/{slug}/work-items/search/`, `/workspaces/{slug}/projects/{project_id}/signals/?search=...`), then immediately `POST .../projects/{project_id}/signals/` (`signal_view` `false`: unassigned `Backlog` `work-items/`). `description_markdown` parts: (1) symptom, trigger, dated status (`verified by run YYYY-MM-DD` vs `read only, not run`), (2) `path:line`, symbol, siblings, reference, (3) `Done when...` test/bound.
-6. **Before `DELETE`, check children:** docs remove nested docs (others' public ones too); work items, sub-work items you created. Irreversible. List rows with this `parent` in `collections/{collection_id}/docs/?archived=true` or `work-items/`, name them, await yes.
+6. **Before `DELETE`, check children; restore via Trash:** Docs delete directly into Trash (`Корзина`, `60`-day retention) without prior archiving. Still list nested rows first (`collections/{collection_id}/docs/`, `?archived=true`, or `work-items/` with this `parent`), name them, and await confirmation: docs remove nested docs (others' public ones too); work items remove sub-work items you created. Read compact `trash/` (`workspaces/{slug}/trash/` or `projects/{project_id}/trash/`) and restore with `POST .../trash/{entity_type}/{entity_id}/restore/` + `expected_updated_at` (pass replacement `name`/`version` on `409` collision). Agent tokens on MCP neither list nor restore `project`, `collection`, or `global_view`, and `purge` is unavailable on MCP — ask a workspace or project admin.
 7. **Close with proof.** Set `started` first. Before `completed`, comment changes, test output, commit/PR link.
 
 ## Commits & Releases
@@ -39,6 +39,6 @@ Both: `/mcp`-only, `0 s` revocation. PATs (`X-Api-Key: plandy_api_*`): `/api/v1/
 ## Errors
 
 - **`403`, or `404` on a project:** even public projects need grants. Stop; never probe `/api/v1/` or switch to a PAT. Ask a workspace admin (`Settings -> Agents`).
-- **`403` despite `edit`, or `400 DOC_OWNER_OR_ADMIN_REQUIRED`:** only project admins (workspace collections: workspace admin) manage states/labels, reopen releases, delete others' records (except links/relations), edit others' comments/signals, move/archive others' docs.
+- **`403` despite `edit`, or `400 DOC_OWNER_OR_ADMIN_REQUIRED`:** only project admins (workspace collections: workspace admin) manage states/labels, reopen releases, delete others' records (except links/relations), edit others' comments/signals, or move/archive others' docs. Permanent `purge` is REST/UI-only (workspace admin for workspace Trash; project/workspace admin for project Trash) and never exposed on MCP.
 - **`401`:** token missing/expired/revoked. Request anew.
 - **`410 ENDPOINT_RENAMED`, `400 FIELD_RENAMED`:** use the named replacement, retry once.
