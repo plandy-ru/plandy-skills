@@ -2,7 +2,7 @@
 name: plandy
 description: Use when planning, reading, creating, updating, or triaging projects, work items, signals, cycles, milestones, releases, or docs in Plandy, filing objective mid+ defects found in code, or connecting via MCP or REST API.
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # Plandy
@@ -11,12 +11,12 @@ Plandy: `https://app.plandy.ru`. Write in the workspace language.
 
 ## Connection
 
-MCP config: workspace-scoped, gitignored (`.mcp.json`, `.cursor/mcp.json`, `.agents/mcp_config.json`, `.devin/mcp_config.local.json`, `.codex/config.toml`): `https://app.plandy.ru/mcp`, `Authorization: Bearer plandy_agt_<token>`; never global or committed. Never mix credentials:
+`POST https://app.plandy.ru/mcp` accepts:
 
-- Agent tokens (`plandy_agt_*`): `POST https://app.plandy.ru/mcp` only.
-- Human PATs (`X-Api-Key: plandy_api_*`): `https://app.plandy.ru/api/v1/` only.
+- Browser OAuth 2.1 (`PKCE S256`: ChatGPT, Claude, OAuth clients; `plandy_oat_*`).
+- Gitignored workspace config (`.mcp.json`, `.cursor/mcp.json`, `.agents/mcp_config.json`, `.devin/mcp_config.local.json`, `.codex/config.toml`; never global/committed): `Authorization: Bearer plandy_agt_<token>`.
 
-Disconnected? User gets project/Docs grants, token: `https://app.plandy.ru/<workspaceSlug>/settings/agents`.
+Both: `/mcp`-only, `0 s` revocation. PATs (`X-Api-Key: plandy_api_*`): `/api/v1/`-only. Disconnected? Re-auth in client (OAuth: `settings/integrations`) or grant/token: `https://app.plandy.ru/<workspaceSlug>/settings/agents`.
 
 ## Recipe
 
