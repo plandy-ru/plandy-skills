@@ -2,7 +2,7 @@
 name: plandy
 description: Use when planning, reading, creating, updating, or triaging projects, work items, signals, cycles, milestones, releases, docs, or archives in Plandy, filing objective mid+ defects found in code, or connecting via MCP or REST API.
 metadata:
-  version: "2.2.4"
+  version: "2.2.5"
 ---
 
 # Plandy
