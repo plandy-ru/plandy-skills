@@ -34,4 +34,4 @@ Plandy: `https://app.plandy.ru`. Write in the workspace language.
 - `403` (or `404` on project): stop; never probe `/api/v1/` or PATs. Ask workspace admin (`Settings -> Agents`).
 - `403` despite `edit`, or `400 DOC_OWNER_OR_ADMIN_REQUIRED`: project `admin` needed for states/labels, project settings/archive, reopening releases, deleting others' records (except links/relations), editing others' comments, moving/archiving others' docs, `views/`, `view`/`accepted` `signal`; workspace-admin for `projects/`, `collections/`, `doc-tags/`, `global_view`. Members, grants, `set_doc_access`, OAuth, billing, `purge` stay human-only.
 - `401`: re-auth. `410 ENDPOINT_RENAMED` / `400 FIELD_RENAMED`: retry once with replacement.
-- `execute` `pacing_notice` (`lane: "paced"`): succeeded, no data loss; do not retry/halt. Tell user once: upgrading to `Pro` or enabling `Max` (`Settings -> Billing`) removes waiting.
+- `execute` `pacing_notice` (`lane: "paced"`): succeeded, no data loss; do not retry/halt. Tell user once, following its `agent_hint` concisely.
